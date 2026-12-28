@@ -31,13 +31,28 @@
 //     axum::serve(listener, app).await.unwrap();
 // }
 
-use axum::{Router, routing::get};
+use axum::{Json, Router, routing::get};
+use serde::Serialize;
 use std::net::SocketAddr;
-use tokio::net::TcpListener;
 
-async fn home() -> &'static str {
-    "Rust API is running!"
+// use serde::Serialize;
+
+#[derive(Serialize)]
+struct Message {
+    message: &'static str,
 }
+
+async fn home() -> Json<Message> {
+    Json(Message {
+        message: "Hello from home page",
+    })
+}
+
+// async fn home() -> Json<Message> {
+//     Json(Message {
+//         message: "Hello from Rust API!",
+//     })
+// }
 
 #[tokio::main]
 async fn main() {
@@ -45,18 +60,18 @@ async fn main() {
 
     // Render provides the port through PORT
     let port: u16 = std::env::var("PORT")
-        .unwrap_or_else(|_| "3000".to_string())
+        .unwrap_or_else(|_| "80".to_string())
         .parse()
         .expect("Invalid PORT");
 
     // Listen on all network interfaces
     let address = SocketAddr::from(([0, 0, 0, 0], port));
 
-    let listener = TcpListener::bind(address)
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port))
         .await
-        .expect("Failed to bind port");
+        .expect("Failed to bind");
 
     println!("Server running on {}", address);
 
-    axum::serve(listener, app).await.expect("Server failed");
+    axum::serve(listener, app).await.expect("Server error");
 }
