@@ -47,6 +47,11 @@ async fn home() -> Json<Message> {
         message: "Hello from home page",
     })
 }
+async fn about() -> Json<Message> {
+    Json(Message {
+        message: "Hello from about page",
+    })
+}
 
 // async fn home() -> Json<Message> {
 //     Json(Message {
@@ -56,7 +61,9 @@ async fn home() -> Json<Message> {
 
 #[tokio::main]
 async fn main() {
-    let app = Router::new().route("/", get(home));
+    let app = Router::new()
+        .route("/", get(home))
+        .route("/about", get(about));
 
     // Render provides the port through PORT
     let port: u16 = std::env::var("PORT")
