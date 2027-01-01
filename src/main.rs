@@ -1,59 +1,37 @@
+mod home;
+mod product;
 use axum::{
     Json, Router,
     http::StatusCode,
     routing::{get, post},
 };
+use bcrypt::{DEFAULT_COST, hash};
+
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 
-// use serde::Serialize;
-
-#[derive(Serialize)]
-struct Message {
-    message: &'static str,
-}
 #[derive(Serialize)]
 struct UserResponse {
     id: u64,
     username: String,
     email: String,
+    password: String,
 }
-#[derive(Serialize)]
-struct ProductResponse {
-    title: String,
-    category: String,
-    id: u64,
-}
-
 #[derive(Deserialize)]
 struct UserData {
-    name: String,
+    username: String,
     email: String,
-}
-
-async fn product() -> Json<ProductResponse> {
-    Json(ProductResponse {
-        title: "ball".to_string(),
-        category: "sport".to_string(),
-        id: 34,
-    })
-}
-
-async fn home() -> Json<Message> {
-    Json(Message {
-        message: "Hello coming from home page",
-    })
+    password: String,
 }
 
 async fn about(Json(data): Json<UserData>) -> (StatusCode, Json<UserResponse>) {
-    print!("data received");
-    print!("Name: {}", data.name);
-    print!("Email: {}", data.email);
-
+    // let crypt_password: String = hash(data.password, DEFAULT_COST).unwrap();
+    let crypt_password: String = hash(data.password, DEFAULT_COST).unwrap();
     let user = UserResponse {
         id: 1,
-        username: data.name,
+        username: data.username,
         email: data.email,
+        password: crypt_password,
     };
     (StatusCode::CREATED, Json(user))
 }
@@ -61,9 +39,9 @@ async fn about(Json(data): Json<UserData>) -> (StatusCode, Json<UserResponse>) {
 #[tokio::main]
 async fn main() {
     let app = Router::new()
-        .route("/", get(home))
+        .route("/", get(home::home))
         .route("/about", post(about))
-        .route("/product", get(product));
+        .route("/product", get(product::product));
 
     let port: u16 = std::env::var("PORT")
         .unwrap_or_else(|_| "80".to_string())
